@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manas - Mental Health Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- jsPDF for PDF exports -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="login-box">
+                <h1>🧠 Manas</h1>
+                <p class="tagline">Your Personal Mental Health Companion</p>
+
+                <!-- Mode Selector -->
+                <div class="mode-selector">
+                    <button class="mode-btn active" onclick="switchMode('user', event)">👤 User Login</button>
+                    <button class="mode-btn" onclick="switchMode('admin', event)">⚙️ Admin Panel</button>
+                </div>
+
+                <!-- User Login Form -->
+                <div id="userMode">
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <input type="email" id="email" placeholder="Email" required>
+                        </div>
+                        <div class="form-group password-field">
+                            <input type="password" id="password" placeholder="Password" required>
+                            <button type="button" class="pwd-toggle" onclick="togglePasswordVisibility('password')">👁️</button>
+                        </div>
+                        <input type="checkbox" id="rememberMe" required> I agree <a href="./terms.html"
+                            target="_self">terms & conditions</a> of Manas.
+                            <br><br>
+                        <button type="submit" class="btn btn-primary">Login</button><br><br>
+                    </form>
+
+                    <p class="toggle-text">Don't have an account? <a href="#" onclick="toggleAuthMode()">Sign Up</a></p>
+
+                    <form id="signupForm" style="display:none;">
+                        <div class="form-group">
+                            <input type="text" id="fullname" placeholder="Full Name">
+                        </div>
+                        <div class="form-group">
+                            <input type="email" id="signupEmail" placeholder="Email">
+                        </div>
+                        <div class="form-group password-field">
+                            <input type="password" id="signupPassword" placeholder="Password">
+                            <button type="button" class="pwd-toggle" onclick="togglePasswordVisibility('signupPassword')">👁️</button>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Sign Up</button>
+                    </form>
+
+                    <p class="toggle-text" id="toggleBack" style="display:none;">Already have an account? <a href="#"
+                            onclick="toggleAuthMode()">Login</a></p>
+                </div>
+
+                <!-- Admin Login Form -->
+                <div id="adminMode" style="display:none;">
+                    <form id="adminLoginForm">
+                        <div class="form-group">
+                            <input type="email" id="adminEmail" placeholder="Admin Email" required>
+                        </div>
+                        <div class="form-group password-field">
+                            <input type="password" id="adminPassword" placeholder="Admin Password" required>
+                            <button type="button" class="pwd-toggle" onclick="togglePasswordVisibility('adminPassword')">👁️</button>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Admin Login</button>
+                    </form>
+                    <p class="admin-hint">Demo: admin@manas.com / admin123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="page">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo-section">
+                    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">☰</button>
+                    <h1 class="logo">🧠 Manas</h1>
+                </div>
+                <div class="user-info">
+                    <span id="userName">User</span>
+                    <button class="btn btn-logout" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="sidebar">
+            <ul class="menu">
+                <li><button class="menu-item active" data-section="overview" onclick="showSection('overview', event)">📊
+                        Dashboard</button></li>
+                <li><button class="menu-item" data-section="mood" onclick="showSection('mood', event)">😊 Mood
+                        Tracker</button></li>
+                <li><button class="menu-item" data-section="breathing" onclick="showSection('breathing', event)">🌬️
+                        Breathing</button></li>
+                <li><button class="menu-item" data-section="insights" onclick="showSection('insights', event)">🤖 AI
+                        Insights</button></li>
+                <li><button class="menu-item" data-section="analytics" onclick="showSection('analytics', event)">📊
+                        Reports & Analytics</button></li>
+                <li><button class="menu-item" data-section="resources" onclick="showSection('resources', event)">📚
+                        Resources</button></li>
+                <!-- <li><button class="menu-item" data-section="analytics" onclick="showSection('analytics', event)">📈 Analytics</button></li> -->
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <!-- Section Header -->
+            <div class="section-header">
+                <div class="header-content">
+                    <h1 id="sectionTitle">Welcome to Manas</h1>
+                    <p id="sectionDescription">Your personal mental health companion</p>
+                </div>
+                <div class="header-actions">
+                    <span id="headerDate" class="header-date"></span>
+                </div>
+            </div>
+
+            <!-- Overview Section -->
+            <section id="overview" class="section active">
+                <!-- Greeting Card with Nature Effect -->
+                <div class="greeting-card">
+                    <div class="nature-background"></div>
+                    <div class="greeting-content">
+                        <p id="greetingText" class="greeting-main"></p>
+                        <p id="userName-greeting" class="user-greeting"></p>
+                        <p id="quoteText" class="daily-quote-main"></p>
+                    </div>
+                </div>
+
+                <h2>Your Daily Overview</h2>
+                <div class="cards-grid">
+                    <div class="card">
+                        <h3>📊 Today's Mood</h3>
+                        <p id="todayMood">Not tracked yet</p>
+                        <button class="btn btn-secondary" onclick="showSection('mood', event)">Track Now</button>
+                    </div>
+                    <div class="card">
+                        <h3>💪 Exercises Done</h3>
+                        <p id="exerciseCount">0</p>
+                        <button class="btn btn-secondary" onclick="showSection('breathing')">Start Exercise</button>
+                    </div>
+                    <div class="card">
+                        <h3>📈 This Week</h3>
+                        <p id="weekStats">0 entries</p>
+                        <button class="btn btn-secondary" onclick="showSection('analytics')">View Details</button>
+                    </div>
+                </div>
+                <!-- Daily To-Do List -->
+                <div class="todo-section">
+                    <h2>📝 Daily Wellness Checklist</h2>
+                    <div class="todo-list">
+                        <div class="todo-item" onclick="toggleTodo(this)">
+                            <input type="checkbox" id="todo-1">
+                            <label for="todo-1">💧 Drink water - Stay hydrated</label>
+                        </div>
+                        <div class="todo-item" onclick="toggleTodo(this)">
+                            <input type="checkbox" id="todo-2">
+                            <label for="todo-2">🧘 Practice mindfulness for 5 minutes</label>
+                        </div>
+                        <div class="todo-item" onclick="toggleTodo(this)">
+                            <input type="checkbox" id="todo-3">
+                            <label for="todo-3">🚶 Take a walk or light exercise</label>
+                        </div>
+                        <div class="todo-item" onclick="toggleTodo(this)">
+                            <input type="checkbox" id="todo-4">
+                            <label for="todo-4">😴 Get 7-9 hours of sleep</label>
+                        </div>
+                        <div class="todo-item" onclick="toggleTodo(this)">
+                            <input type="checkbox" id="todo-5">
+                            <label for="todo-5">🤝 Connect with someone you care about</label>
+                        </div>
+                        <div class="todo-item" onclick="toggleTodo(this)">
+                            <input type="checkbox" id="todo-6">
+                            <label for="todo-6">🍎 Eat a balanced meal</label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Mood Tracker Section -->
+            <section id="mood" class="section">
+                <h2>Mood Tracker</h2>
+                <p class="subtitle">How are you feeling today?</p>
+
+                <div class="mood-selector">
+                    <div class="mood-option" onclick="recordMood('😢', 1, this)">
+                        <span class="emoji">😢</span>
+                        <p>Very Bad</p>
+                    </div>
+                    <div class="mood-option" onclick="recordMood('😕', 2, this)">
+                        <span class="emoji">😕</span>
+                        <p>Bad</p>
+                    </div>
+                    <div class="mood-option" onclick="recordMood('😐', 3, this)">
+                        <span class="emoji">😐</span>
+                        <p>Neutral</p>
+                    </div>
+                    <div class="mood-option" onclick="recordMood('🙂', 4, this)">
+                        <span class="emoji">🙂</span>
+                        <p>Good</p>
+                    </div>
+                    <div class="mood-option" onclick="recordMood('😄', 5, this)">
+                        <span class="emoji">😄</span>
+                        <p>Excellent</p>
+                    </div>
+                </div>
+
+                <div class="mood-controls" style="margin: 15px 0; display: flex; gap: 10px; align-items: center;">
+                    <input id="moodFilter" type="text" placeholder="Filter mood notes..." oninput="filterMoodHistory()" style="flex:1;padding:8px;border:1px solid #ccc;border-radius:5px">
+                    <button class="btn btn-warning" onclick="clearMoodHistory()" style="padding:8px 12px">Clear History</button>
+                </div>
+
+                <div class="form-group">
+                    <label>Add Notes:</label>
+                    <textarea id="moodNotes" placeholder="Write about your day..."></textarea>
+                </div>
+
+                <button class="btn btn-primary" onclick="saveMood()">Save Mood Entry</button>
+
+                <div class="mood-history">
+                    <h3>Recent Entries</h3>
+                    <div id="moodList"></div>
+                </div>
+            </section>
+
+            <!-- Breathing Exercises Section -->
+            <section id="breathing" class="section">
+                <h2>Breathing Exercises</h2>
+                <p class="subtitle">Calm your mind with guided breathing</p>
+
+                <div class="exercise-selector">
+                    <div class="exercise-card" onclick="startExercise('box', 4)">
+                        <h3>Box Breathing</h3>
+                        <p>4-4-4-4 pattern</p>
+                        <small>Reduces anxiety</small>
+                    </div>
+                    <div class="exercise-card" onclick="startExercise('4-7-8', 5)">
+                        <h3>4-7-8 Breathing</h3>
+                        <p>Inhale-Hold-Exhale</p>
+                        <small>Better sleep</small>
+                    </div>
+                    <div class="exercise-card" onclick="startExercise('deep', 6)">
+                        <h3>Deep Breathing</h3>
+                        <p>Slow deep breaths</p>
+                        <small>Stress relief</small>
+                    </div>
+                </div>
+
+                <div id="exerciseContainer" style="display:none;">
+                    <div class="breathing-animation">
+                        <div class="breath-circle" id="breathCircle"></div>
+                        <p id="breathText">Breathe In...</p>
+                    </div>
+                    <p class="exercise-timer">Round: <span id="currentRound">1</span> of <span id="totalRounds">5</span>
+                    </p>
+                    <button class="btn btn-primary" onclick="stopExercise()">Stop Exercise</button>
+                </div>
+            </section>
+
+            <!-- AI Insights Section -->
+            <section id="insights" class="section">
+                <h2>🤖 AI-Powered Insights</h2>
+                <p class="subtitle">Get personalized mental health recommendations</p>
+
+                <div class="insights-container">
+                    <div class="insight-card primary">
+                        <h3>🎯 Your Mood Trend</h3>
+                        <div id="moodTrend" class="insight-content">
+                            <p>Loading your trend analysis...</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-card">
+                        <h3>💡 AI Recommendations</h3>
+                        <div id="aiRecommendations" class="insight-content">
+                            <p>Loading recommendations...</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-card">
+                        <h3>⚠️ Wellness Alerts</h3>
+                        <div id="wellnessAlerts" class="insight-content">
+                            <p>Loading alerts...</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-card">
+                        <h3>📚 Suggested Activities</h3>
+                        <div id="suggestedActivities" class="insight-content">
+                            <p>Loading suggestions...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Visualizations & Analytics Section (Combined) -->
+            <section id="visualizations" class="section" style="display: none;">
+                <h2>📈 Visual Data Dashboard</h2>
+                <p class="subtitle">Interactive charts and heatmaps for your habit tracking</p>
+                <div class="viz-container">
+                    <div class="viz-card">
+                        <h3>Mood Over Time</h3>
+                        <canvas id="moodTimeChart" style="max-height: 250px;"></canvas>
+                    </div>
+                    <div class="viz-card">
+                        <h3>Breathing Exercise Frequency</h3>
+                        <canvas id="exerciseHistoryChart" style="max-height: 250px;"></canvas>
+                    </div>
+                    <div class="viz-card">
+                        <h3>Mood Distribution Pie</h3>
+                        <canvas id="moodPieChart" style="max-height: 250px;"></canvas>
+                    </div>
+                    <div class="viz-card full-width-card">
+                        <h3>Last 4 Weeks Mood Heatmap</h3>
+                        <div id="heatmap" class="heatmap-container"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section id="analytics" class="section">
+                <h2>📊 Reports & Analytics</h2>
+                <p class="subtitle">Track your progress and mental health insights</p>
+
+                <div class="analytics-overview">
+                    <div class="stats-box">
+                        <h3>This Week Stats</h3>
+                        <div class="stat-item">
+                            <span>Total Entries:</span>
+                            <strong id="totalEntries">0</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Average Mood:</span>
+                            <strong id="userAvgMood">N/A</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Exercises Completed:</span>
+                            <strong id="totalExercises">0</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Streak Days:</span>
+                            <strong id="streakDays">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- <div class="viz-container">
+                    <div class="viz-card full-width-card">
+                        <h3>📅 Monthly Activity Calendar</h3>
+                        <div id="heatmap" class="heatmap-container"></div>
+                    </div> -->
+
+                <div class="viz-card">
+                    <h3>Mood Distribution</h3>
+                    <canvas id="moodChart" style="max-height: 250px;"></canvas>
+                </div>
+            <!-- Export Section -->
+        <div id="exportControls" class="export-controls" style="margin-top:20px; display:none;">
+            <button id="exportBtn" class="btn btn-secondary" onclick="exportData('excel')">Export Excel</button>
+            <button class="btn btn-secondary" onclick="exportData('pdf')">Export PDF</button>
+            <button class="btn btn-secondary" onclick="emailData()">Email via Gmail</button>
+        </div>
+        </section>
+
+        <!-- Resources Section -->
+        <section id="resources" class="section">
+            <h2>Mental Health Resources</h2>
+            <p class="subtitle">Helpful information and support</p>
+
+            <div class="resources-grid">
+                <div class="resource-card">
+                    <h3>🏥 When to Seek Help</h3>
+                    <p>If you're experiencing persistent sadness, anxiety, or any mental health crisis, please reach
+                        out to a mental health professional.</p>
+                    <a href="https://www.mentalhealth.gov/" target="_blank" class="btn btn-secondary">Learn More</a>
+                </div>
+                <div class="resource-card">
+                    <h3>📞 Emergency Support</h3>
+                    <p><strong>National Crisis Line:</strong> 988 (US)</p>
+                    <p><strong>International:</strong> findahelpline.com</p>
+                    <p>Available 24/7 for anyone in crisis</p>
+                </div>
+                <div class="resource-card">
+                    <h3>📚 Wellness Tips</h3>
+                    <ul>
+                        <li>✓ Exercise regularly</li>
+                        <li>✓ Get 7-9 hours of sleep</li>
+                        <li>✓ Practice meditation</li>
+                        <li>✓ Maintain social connections</li>
+                    </ul>
+                </div>
+                <div class="resource-card">
+                    <h3>🎯 Mindfulness Practices</h3>
+                    <p>Regular mindfulness meditation can reduce anxiety and improve mental wellbeing.</p>
+                    <a href="https://www.headspace.com/" target="_blank" class="btn btn-secondary">Explore Apps</a>
+                </div>
+                <div class="resource-card">
+                    <h3>🤸🏼Work-out Moto</h3>
+                    <p>Immersive Warm Up Workout.</p>
+                    <iframe width="400" height="315" src="https://www.youtube.com/embed/S-0-HlYJJYE?si=3iTnGSF0Isn9qO1v"
+                        title="YouTube video player" frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                </div>
+                <div class="resource-card">
+                    <h3>🍃Relax</h3>
+                    <p>Relaxing nature sounds.</p>
+                    <iframe width="400" height="315" src="https://www.youtube.com/embed/nqye02H_H6I?si=uoRVQaAjWOuvjHTn"
+                        title="YouTube video player" frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics Section (Old - Now in combined section) -->
+        <section id="analytics-old" class="section" style="display: none;">
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About Manas</h4>
+                <p>Your personal mental health companion for tracking mood, practicing breathing exercises, and
+                    gaining insights into your wellbeing.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#" onclick="showSection('overview', event); return false;">Dashboard</a></li>
+                    <li><a href="#" onclick="showSection('mood', event); return false;">Mood Tracker</a></li>
+                    <li><a href="#" onclick="showSection('resources', event); return false;">Resources</a></li>
+                    <li><a href="#" onclick="showSection('analytics', event); return false;">Analytics</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Emergency Support</h4>
+                <p>If you're in crisis, please contact:</p>
+                <p><strong>988</strong> - Suicide & Crisis Lifeline (US)</p>
+                <p><strong>Text "HELLO" to 741741</strong> - Crisis Text Line</p>
+            </div>
+            <div class="footer-section">
+                <h4>Wellness Tips</h4>
+                <ul>
+                    <li>✓ Practice daily breathing exercises</li>
+                    <li>✓ Track your mood regularly</li>
+                    <li>✓ Get 7-9 hours of sleep</li>
+                    <li>✓ Stay connected with others</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Manas Mental Health Tracker. All rights reserved. | <a href="#">Privacy Policy</a> | <a
+                    href="#">Terms of Service</a></p>
+        </div>
+    </footer>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="page">
+        <div class="admin-container">
+            <!-- Admin Sidebar -->
+            <aside class="admin-sidebar">
+                <div class="admin-header">
+                    <h2>⚙️ Admin Panel</h2>
+                    <button class="admin-header-logout-btn" onclick="adminLogout()">🚪 Logout</button>
+                </div>
+                <nav class="admin-nav">
+                    <button class="admin-nav-btn active" onclick="showAdminSection('overview', event)">📊
+                        Dashboard</button>
+                    <button class="admin-nav-btn" onclick="showAdminSection('users', event)">👥 Users</button>
+                    <!-- <button class="admin-nav-btn" onclick="showAdminSection('analytics', event)">📈 Analytics</button>
+                    <button class="admin-nav-btn" onclick="showAdminSection('settings', event)">⚙️ Settings</button> -->
+                </nav>
+                <button class="admin-logout-btn" onclick="adminLogout()">🚪 Logout</button>
+            </aside>
+
+            <!-- Admin Content -->
+            <main class="admin-content">
+                <!-- Dashboard Overview -->
+                <div id="adminOverview" class="admin-section active">
+                    <div class="admin-section-header">
+                        <h2>System Dashboard</h2>
+                        <p>Real-time overview of Manas mental health platform</p>
+                    </div>
+                    <div id="announcement" class="announcement">📢 This app is a college-worthy black book project!</div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalUsers">0</div>
+                            <div class="stat-label">Total Users</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalMoodEntriesAdmin">0</div>
+                            <div class="stat-label">Mood Entries</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalExercisesAdmin">0</div>
+                            <div class="stat-label">Exercises Logged</div>
+                        </div>
+                    </div>
+
+
+                    <div class="admin-info-box">
+                        <h3>📌 System Information</h3>
+                        <p><strong>Storage Type:</strong> Browser Local Storage</p>
+                        <p><strong>Database:</strong> Client-side JSON</p>
+                        <p><strong>Last Updated:</strong> <span id="lastUpdated">--</span></p>
+                        <p><strong>Storage Usage:</strong> <span id="storageUsage">--</span></p>
+                    </div>
+                </div>
+
+                <!-- Users Management -->
+                <div id="adminUsers" class="admin-section" style="display:none;">
+                    <div class="admin-section-header">
+                        <h2>User Management</h2>
+                        <p>Add, view, and remove users</p>
+                    </div>
+
+                    <!-- Add User Section -->
+                    <div class="admin-action-box">
+                        <h3>➕ Add New User</h3>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+                            <input type="text" id="newUserName" placeholder="Full Name"
+                                style="flex: 1; min-width: 150px; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;">
+                            <input type="email" id="newUserEmail" placeholder="Email"
+                                style="flex: 1; min-width: 150px; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;">
+                            <input type="password" id="newUserPassword" placeholder="Password"
+                                style="flex: 1; min-width: 150px; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;">
+                            <button class="btn btn-primary" onclick="addNewUser()"
+                                style="padding: 10px 20px; cursor: pointer; white-space: nowrap;">Add User</button>
+                        </div>
+                    </div>
+
+                    <!-- Search Users -->
+                    <div class="admin-search">
+                        <input type="text" id="userSearch" placeholder="Search users by email or name..."
+                            onkeyup="searchUsers()">
+                    </div>
+
+                    <!-- Users Table -->
+                    <div class="users-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Email</th>
+                                    <th>Full Name</th>
+                                    <th>Join Date</th>
+                                    <th>Active</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; padding: 20px;">Loading users...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                </div>
+
+                <!-- Single User Detail (hidden until requested) -->
+                <div id="adminUserDetail" class="admin-section" style="display:none;">
+                    <div class="admin-section-header">
+                        <h2>User Dashboard</h2>
+                        <p>Overview for selected user</p>
+                    </div>
+                    <div id="userDetailContent" style="padding: 20px;">
+                        <!-- populated by JS -->
+                    </div>
+                    <button class="btn btn-secondary" onclick="closeUserDetail()" style="margin:20px;">Back to Users</button>
+                </div>
+
+                <!-- Analytics -->
+                <div id="adminAnalytics" class="admin-section" style="display:none;">
+                    <div class="admin-section-header">
+                        <h2>Platform Analytics</h2>
+                        <p>Aggregate insights and trends</p>
+                    </div>
+
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <h3>Average Mood Score</h3>
+                            <div class="analytics-value" id="adminAvgMood">--</div>
+                            <canvas id="moodTrendChart" style="margin-top: 15px;"></canvas>
+                        </div>
+                        <div class="analytics-card">
+                            <h3>Exercise Participation</h3>
+                            <canvas id="exerciseChart"></canvas>
+                        </div>
+                        <div class="analytics-card">
+                            <h3>Daily Active Users</h3>
+                            <div class="analytics-value" id="activePercent">--</div>
+                            <p style="margin-top: 10px; color: #666;">% of users active this week</p>
+                        </div>
+                        <div class="analytics-card">
+                            <h3>Top Mood Pattern</h3>
+                            <div class="analytics-value" id="topMood">--</div>
+                            <p style="margin-top: 10px; color: #666;">Most commonly logged</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <div id="adminSettings" class="admin-section" style="display:none;">
+                    <div class="admin-section-header">
+                        <h2>System Settings</h2>
+                        <p>Configure platform parameters and features</p>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>Admin Accounts</h3>
+                        <div id="adminList" class="settings-list">
+                            <!-- populated by JS -->
+                        </div>
+                        <div style="margin-top:10px;">
+                            <input type="email" id="newAdminEmail" placeholder="Email" style="padding:5px; width:200px;">
+                            <button class="btn btn-secondary" onclick="addAdmin()">Add Admin</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>Default To-Do Items</h3>
+                        <div id="todoItemsList" class="settings-list">
+                            <!-- Populated by JS -->
+                        </div>
+                        <button class="btn btn-secondary" onclick="resetDefaultTodos()">Reset to Default</button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>Data Management</h3>
+                        <button class="btn btn-warning" onclick="exportAllData('excel')">📥 Export All Excel</button>
+                        <button class="btn btn-warning" onclick="exportAllData('pdf')">📄 Export All PDF</button>
+                        <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>Database Info</h3>
+                        <div class="info-box">
+                            <p><strong>Current Storage:</strong> Browser LocalStorage</p>
+                            <p><strong>Max Capacity:</strong> ~5-10 MB per domain</p>
+                            <p><strong>Persistence:</strong> Until browser cache is cleared</p>
+                            <p><strong>Data Format:</strong> JSON</p>
+                            <p style="margin-top: 15px; color: #666; font-style: italic;">Note: For production use,
+                                migrate to a cloud database like Firebase or MongoDB</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
